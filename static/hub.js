@@ -2087,7 +2087,7 @@ function renderCrumb(){
   b.title=b.textContent;
 }
 /* ---------- 分组折叠：每组默认最多 2 行，其余收起，可展开 ---------- */
-const STRIP_ROWS=1;
+const STRIP_ROWS=2;
 function stripCols(strip){
   const tpl=getComputedStyle(strip).gridTemplateColumns||'';
   const n=tpl.split(' ').filter(Boolean).length;
