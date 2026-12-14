@@ -1031,9 +1031,11 @@ function filteredReports(){
   else if(s==='pages-desc')a.sort((x,y)=>y.pages-x.pages);
   return a;
 }
-function pagerHTML(total){
+function pagerHTML(total,unit){
+  unit=unit||'条';
   const pages=Math.max(1,Math.ceil(total/state.pageSize));
   if(state.page>pages)state.page=pages;
+  if(pages<=1)return `<div class="pager pager-simple"><span class="pg-info">共 ${total} ${unit}</span></div>`;
   const btns=[];
   for(let i=1;i<=pages;i++){
     if(pages>7&&i>2&&i<pages-1&&Math.abs(i-state.page)>1){if(i===3)btns.push('<span class="pg-info">…</span>');continue;}
@@ -1043,12 +1045,12 @@ function pagerHTML(total){
     <button data-act="page" data-v="${state.page-1}" ${state.page<=1?'disabled':''}>‹</button>
     ${btns.join('')}
     <button data-act="page" data-v="${state.page+1}" ${state.page>=pages?'disabled':''}>›</button>
-    <span class="pg-info">共 ${total} 条 · 第 ${state.page}/${pages} 页</span>
+    <span class="pg-info">共 ${total} ${unit} · 第 ${state.page}/${pages} 页</span>
     <label class="pg-size">每页
       <select id="pageSizeSel" title="每页显示数量">
         ${PAGE_SIZE_OPTS.map(n=>`<option value="${n}" ${state.pageSize===n?'selected':''}>${n}</option>`).join('')}
       </select>
-      条
+      ${unit}
     </label>
   </div>`;
 }
@@ -1288,11 +1290,11 @@ function renderPhotoFolders(){
       :folderTableHTML(pageFolders));
   $('#content').innerHTML=kpi+`
     <div class="sec-head folder-head"><h2>样张对比库</h2></div>
-    ${body}${pagerHTML(state.view==='table'?folderN:rows.length)}`;
+    ${body}${pagerHTML(state.view==='table'?folderN:(rows.length+(oursStrip.length?1:0)), state.view==='table'?'个':'组')}`;
   const tb=$('#tbCount');
   if(tb)tb.textContent=state.view==='table'
     ?`显示 ${pageFolders.length} / ${folderN} 个文件夹`
-    :`显示 ${pageRows.length} / ${rows.length} 行 · ${pageFolders.length} / ${folderN} 个文件夹`;
+    :`显示 ${pageRows.length} / ${rows.length} 组 · ${pageFolders.length} / ${folderN} 个文件夹`;
   renderBulk();
 }
 
@@ -2085,7 +2087,7 @@ function renderCrumb(){
   b.title=b.textContent;
 }
 /* ---------- 分组折叠：每组默认最多 2 行，其余收起，可展开 ---------- */
-const STRIP_ROWS=2;
+const STRIP_ROWS=1;
 function stripCols(strip){
   const tpl=getComputedStyle(strip).gridTemplateColumns||'';
   const n=tpl.split(' ').filter(Boolean).length;

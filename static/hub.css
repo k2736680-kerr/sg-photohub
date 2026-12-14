@@ -896,3 +896,5 @@ html[data-theme="light"] .theme-btn .ico-moon{display:block;}
 .pf-spec-row{display:flex;align-items:baseline;gap:8px;font-size:11.5px;line-height:16px;}
 .pf-spec-row>span{flex:none;color:var(--muted);letter-spacing:.02em;}
 .pf-spec-row>b{flex:1;min-width:0;text-align:right;font-weight:600;color:#eef0f6;letter-spacing:.03em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+/* 单页时只显示总数的极简分页条 */
+.pager-simple{justify-content:center;}
