@@ -863,3 +863,27 @@ html[data-theme="light"] .theme-btn .ico-moon{display:block;}
   .theme-btn{width:30px;height:30px;margin-left:2px;}
   .topbar-right .theme-btn{order:-1;}
 }
+/* ---------- 对比库分组：横向滚动改为自适应网格（深浅主题通用） ---------- */
+.scr-strip,.scr-strip.pf-row-strip{
+  display:grid !important;
+  grid-template-columns:repeat(auto-fill,minmax(232px,1fr)) !important;
+  gap:18px;overflow:visible !important;scroll-snap-type:none !important;
+  padding:0;max-height:none;
+}
+.scr-strip .pf-card{width:auto !important;flex:none !important;min-width:0;}
+.scr-strip .is-clamped{display:none !important;}
+
+/* 分组"展开全部 / 收起"按钮 */
+.strip-more{
+  display:inline-flex;align-items:center;gap:6px;margin:12px 0 6px;
+  padding:7px 16px;border-radius:980px;cursor:pointer;
+  border:1px solid #232b3a;background:#141a24;color:#93b0ff;
+  font-size:12px;font-family:inherit;line-height:1;transition:background .18s,border-color .18s,color .18s;
+}
+.strip-more:hover{background:#1a2130;border-color:#2f3a4f;color:#cfd8ea;}
+.strip-more b{color:#e9ebf1;font-weight:600;margin:0 1px;}
+.strip-more .sm-caret{display:inline-block;width:0;height:0;margin-left:3px;
+  border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-top:4.5px solid currentColor;
+  transition:transform .2s ease;vertical-align:middle;}
+.strip-more[data-open="1"] .sm-caret{transform:rotate(180deg);}
+.strip-more i{font-style:normal;font-size:10px;opacity:.8;}

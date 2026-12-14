@@ -2052,16 +2052,69 @@ function renderCrumb(){
   }
   b.title=b.textContent;
 }
+/* ---------- 分组折叠：每组默认最多 2 行，其余收起，可展开 ---------- */
+const STRIP_ROWS=2;
+function stripCols(strip){
+  const tpl=getComputedStyle(strip).gridTemplateColumns||'';
+  const n=tpl.split(' ').filter(Boolean).length;
+  return n>0?n:1;
+}
+function applyStripClamp(){
+  const root=$('#content');
+  if(!root)return;
+  root.querySelectorAll('.scr-strip').forEach(strip=>{
+    const kids=Array.from(strip.children);
+    if(!kids.length)return;
+    const cols=stripCols(strip);
+    const limit=cols*STRIP_ROWS;
+    const expanded=strip.dataset.expanded==='1';
+    kids.forEach((k,i)=>k.classList.toggle('is-clamped',!expanded&&i>=limit));
+    let btn=strip.nextElementSibling;
+    if(!(btn&&btn.classList&&btn.classList.contains('strip-more'))){
+      btn=document.createElement('button');
+      btn.type='button';
+      btn.className='strip-more';
+      btn.addEventListener('click',()=>{
+        strip.dataset.expanded=strip.dataset.expanded==='1'?'0':'1';
+        applyStripClamp();
+      });
+      strip.after(btn);
+    }
+    if(expanded){
+      btn.innerHTML='收起<span class="sm-caret"></span>';
+      btn.dataset.open='1';
+    }else if(kids.length>limit){
+      btn.dataset.open='0';
+      btn.innerHTML='展开剩余 <b>'+(kids.length-limit)+'</b> 个<span class="sm-caret"></span>';
+    }else{
+      btn.remove();
+    }
+  });
+}
+window.addEventListener('resize',()=>{
+  clearTimeout(window.__phClampT);
+  window.__phClampT=setTimeout(()=>{try{applyStripClamp();}catch(e){}},150);
+});
+
+/* 切换模块 / 文件夹 / 筛选 / 翻页回到顶部；同一视图内刷新保持滚动位置 */
+let __phViewKey='';
+function currentViewKey(){
+  return [state.module,state.photoFolder||'',state.folderIndexQuery||'',state.page,state.q||'',
+    state.role,state.rtype,state.brand,state.platform,state.cam,state.report,state.sort,state.view].join('~');
+}
 function renderAll(){
   if(state.module!=='photos'){state.photoFolder=null;state.folderIndexQuery='';}
   if(atFolderIndex()&&!['shot-desc','shot-asc','name','size-desc','count-desc'].includes(state.sort))state.sort='shot-desc';
   renderCrumb();
   renderSidebar();renderToolbar();
-  const sc=$('#content').scrollTop;
+  const key=currentViewKey();
+  const sc=(key===__phViewKey)?$('#content').scrollTop:0;
   if(state.module==='archive'||(state.module==='photos'&&state.photoFolder))renderPhotos();
   else if(state.module==='photos')renderPhotoFolders();
   else renderReports();
+  try{applyStripClamp();}catch(e){}
   $('#content').scrollTop=sc;
+  __phViewKey=key;
   renderDrawer();
 }
 
