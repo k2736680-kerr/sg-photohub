@@ -887,3 +887,12 @@ html[data-theme="light"] .theme-btn .ico-moon{display:block;}
   transition:transform .2s ease;vertical-align:middle;}
 .strip-more[data-open="1"] .sm-caret{transform:rotate(180deg);}
 .strip-more i{font-style:normal;font-size:10px;opacity:.8;}
+/* 对比文件夹卡片：平台 / 摄像头像素 / ISP 像素（结构化显示，替代 平台_像素_像素 下划线串） */
+.pf-top{align-items:center;min-height:0;}
+.pf-top>.pf-role{margin-top:0;}
+.pf-brand-lite{flex:1;min-width:0;font-size:11.5px;font-weight:600;line-height:16px;color:#a7adbd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pf-top>.sample-chip{margin-left:auto;}
+.pf-spec{display:flex;flex-direction:column;gap:5px;padding:2px 0 1px;}
+.pf-spec-row{display:flex;align-items:baseline;gap:8px;font-size:11.5px;line-height:16px;}
+.pf-spec-row>span{flex:none;color:var(--muted);letter-spacing:.02em;}
+.pf-spec-row>b{flex:1;min-width:0;text-align:right;font-weight:600;color:#eef0f6;letter-spacing:.03em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}

@@ -730,3 +730,15 @@ table.data tr.selected .ph-check{background:#0071e3!important;border-color:#0071
 html[data-theme="light"] .theme-btn .ico-sun{display:none;}
 html[data-theme="light"] .theme-btn .ico-moon{display:block;}
 @media (max-width:740px){.theme-btn{width:30px;height:30px;}}
+
+/* 分组"展开全部 / 收起"按钮（浅色态） */
+.strip-more{
+  border:1px solid rgba(0,0,0,.06);background:#fff;color:#0071e3;
+  box-shadow:0 1px 2px rgba(0,0,0,.04);
+}
+.strip-more:hover{background:#fbfbfd;border-color:rgba(0,113,227,.3);color:#0062c4;}
+.strip-more b{color:#1d1d1f;}
+/* 对比文件夹卡片参数行（浅色） */
+.pf-brand-lite{color:#6e6e73;}
+.pf-spec-row>span{color:#8a8a8e;}
+.pf-spec-row>b{color:#1d1d1f;font-weight:600;}

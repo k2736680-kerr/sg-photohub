@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SG PhotoHub · 智能眼镜拍照样张管理系统</title>
-<link rel="stylesheet" href="/static/hub.css?v=20261214e">
+<link rel="stylesheet" href="/static/hub.css?v=20261214h">
 <script>
   /* 主题：默认深色（原界面）。只有用户主动切过浅色，才同步引入浅色样式，避免首屏闪一下。 */
   (function () {
@@ -12,7 +12,7 @@
     try { light = localStorage.getItem('ph-theme') === 'light'; } catch (e) {}
     if (light) {
       document.documentElement.setAttribute('data-theme', 'light');
-      document.write('<link id="themeLight" rel="stylesheet" href="/static/hub-light.css?v=20261214e">');
+      document.write('<link id="themeLight" rel="stylesheet" href="/static/hub-light.css?v=20261214h">');
     }
   })();
 </script>
@@ -59,7 +59,7 @@
 <input type="file" id="fileInput" hidden multiple>
 <input type="file" id="dirInput" hidden webkitdirectory directory multiple>
 
-<script src="/static/hub.js?v=20261214e"></script>
+<script src="/static/hub.js?v=20261214h"></script>
 <script>
   /* 浅色 / 深色切换：只控制 hub-light.css 这张样式表，不碰任何业务逻辑 */
   (function () {
@@ -75,7 +75,7 @@
         l = document.createElement('link');
         l.id = 'themeLight';
         l.rel = 'stylesheet';
-        l.href = '/static/hub-light.css?v=20261214e';
+        l.href = '/static/hub-light.css?v=20261214h';
         document.head.appendChild(l);
       }
       return l;

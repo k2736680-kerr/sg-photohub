@@ -504,7 +504,7 @@ function renderToolbar(){
   const isArch=state.module==='archive';
   const folderIdx=atFolderIndex();
   const sorts = folderIdx
-    ? [['shot-desc','报告日期 ↓'],['shot-asc','报告日期 ↑'],['name','参数组 A→Z'],['size-desc','文件体积 ↓'],['count-desc','张数 ↓']]
+    ? [['shot-desc','最新上传 ↓'],['shot-asc','最早上传 ↑'],['name','参数组 A→Z'],['size-desc','文件体积 ↓'],['count-desc','张数 ↓']]
     : (isP
     ? [['shot-desc','拍摄时间 ↓'],['shot-asc','拍摄时间 ↑'],['name','文件名 A→Z'],['size-desc','文件大小 ↓'],['role','类别']]
     : [['date-desc','生成日期 ↓'],['date-asc','生成日期 ↑'],['name','报告名 A→Z'],['pages-desc','页数 ↓']]);
@@ -644,10 +644,9 @@ function folderPixelSortKey(f){
 }
 function sortOursFolderStrip(folders){
   return [...(folders||[])].sort((a,b)=>{
-    const wa=folderPixelSortKey(a),wb=folderPixelSortKey(b);
-    if(wa!==wb)return wa-wb;
-    const pa=(a.platform||'').localeCompare(b.platform||'','zh');
-    if(pa)return pa;
+    const la=folderLatestShot(a.matchedPhotos||a.photos)||'';
+    const lb=folderLatestShot(b.matchedPhotos||b.photos)||'';
+    if(la!==lb)return lb.localeCompare(la);
     return (a.title||'').localeCompare(b.title||'','zh');
   });
 }
@@ -874,8 +873,8 @@ function sortFolders(list){
   const s=state.sort;
   const byDate=(x,y,dir)=>{
     if(x.unlinked!==y.unlinked)return x.unlinked?1:-1;
-    const da=(x.report&&x.report.date)||'';
-    const db=(y.report&&y.report.date)||'';
+    const da=folderLatestShot(x.matchedPhotos||x.photos)||((x.report&&x.report.date)||'');
+    const db=folderLatestShot(y.matchedPhotos||y.photos)||((y.report&&y.report.date)||'');
     if(da!==db)return dir==='asc'?da.localeCompare(db):db.localeCompare(da);
     return x.title.localeCompare(y.title,'zh');
   };
@@ -948,7 +947,7 @@ function buildFolderRows(){
   const unlinked=[];
   namePool.forEach(f=>{
     if(f.unlinked||!f.task_key){unlinked.push(f);return;}
-    const key=folderDisplayName(f)||String(f.key||'');
+    const key=folderBrandLabel(f)||folderDisplayName(f)||String(f.key||'');
     if(!byTitle.has(key))byTitle.set(key,[]);
     byTitle.get(key).push(f);
   });
@@ -1126,11 +1125,13 @@ function renderPhotos(){
   const body = pageList.length===0
     ? `<div class="empty-state"><div class="empty-emoji">▦</div><h2>没有匹配的样张</h2><p>${emptyTip}</p><button class="btn btn-primary" data-act="reset-filter">清空筛选</button></div>`
     : (state.view==='grid' ? `<div class="photo-grid">${pageList.map(photoCardHTML).join('')}</div>` : photoTableHTML(pageList));
-  const headTitle=inFolder?folderDisplayTitle(state.photoFolder):(isArch?'非对比样张库':'样张库');
+  const folderObj=inFolder?indexSideFolders(comparePhotos()).find(x=>x.key===state.photoFolder):null;
+  const headTitle=inFolder?folderParamText(folderObj||{}):(isArch?'非对比样张库':'样张库');
   const side=inFolder?parseSideKey(state.photoFolder):null;
   const reportLab=inFolder?(side&&findReport(side.task)?reportCoverTitle(findReport(side.task)):(state.photoFolder===UNLINKED_FOLDER?'未挂到对比报告':'')):'';
+  const folderBrandTxt=inFolder&&folderObj?(folderObj.vendor||(folderObj.photoBrands||[]).join(' / ')):'';
   const headSub=inFolder
-    ?(reportLab?('所属报告 · '+reportLab+' · '):'')+'只看这一边的样张'
+    ?(folderBrandTxt?('品牌 '+folderBrandTxt+' · '):'')+(reportLab?('所属报告 · '+reportLab+' · '):'')+'只看这一边的样张'
     :(isArch?'备份仓 · 不关联评测报告 / 对比台 · ':'')+'品牌 / 平台 / 像素 / 镜头 / 类别 / 拍摄时间 / 分辨率 / 文件大小';
   const back=inFolder?'<button type="button" class="btn btn-ghost btn-sm pf-back" data-act="back-folders">← 全部对比</button>':'';
   $('#content').innerHTML=hint+kpi+`
@@ -1167,30 +1168,58 @@ function folderCardHeadline(f,ctx){
     tip:cardSpec?`${cardBrand} · ${cardSpec}`:cardBrand
   };
 }
+/* 卡片参数三段：平台 / 摄像头像素 / ISP 像素。title 为「平台_摄像_ISP」时直接拆，否则取样张众数。 */
+function folderSpecParts(f){
+  const photos=(f&&(f.matchedPhotos||f.photos))||[];
+  const segs=String((f&&f.title)||'').split('_');
+  if(segs.length>=3&&segs.slice(0,3).every(s=>s&&s!==PARAM_MISSING)){
+    return {plat:segs[0],cam:segs[1],isp:segs[2]};
+  }
+  return {
+    plat:(f&&f.platform)||stableParamValue(photos,p=>p.platform)||'—',
+    cam:(f&&f.cam)||stableParamValue(photos,p=>p.cam)||'—',
+    isp:stableParamValue(photos,p=>p.isp)||'—'
+  };
+}
+function folderParamText(f){
+  const spec=folderSpecParts(f||{});
+  return '平台 '+spec.plat+' · 摄像头像素 '+spec.cam+' · ISP 像素 '+spec.isp;
+}
+function folderShortLabel(key){
+  if(!key)return '';
+  if(key===UNLINKED_FOLDER)return '未关联报告';
+  const f=indexSideFolders(comparePhotos()).find(x=>x.key===key);
+  if(!f)return String(key);
+  const spec=folderSpecParts(f);
+  return (spec.plat+' '+spec.cam).trim();
+}
 function folderCardHTML(f,ctx){
+  ctx=ctx||{};
   const covers=folderCoverPhotos(f);
-  const brand=f.vendor||(f.photoBrands.length===1?f.photoBrands[0]:f.photoBrands.length?'多个品牌':'未标品牌');
+  const brand=folderBrandLabel(f);
   const report=f.unlinked?'未挂到对比报告':(f.reportTitle||'—');
   const brandColor=folderBrandColor(brand);
-  const head=folderCardHeadline(f,ctx||{});
+  const spec=folderSpecParts(f);
+  const groupBrand=String(ctx.groupBrand||'').trim();
+  const showBrand=!groupBrand||groupBrand!==brand;
   const coverHTML=covers.length
     ?`<div class="pf-stack">${covers.map(p=>`<div class="pf-print"><img src="${esc(p.thumb||p.src)}" alt="${esc(p.name)}" loading="lazy" decoding="async"></div>`).join('')}</div>`
     :'';
-  return `<article class="pf-card${f.unlinked?' pf-unlinked':''}" data-act="open-folder" data-v="${esc(f.key)}" style="--pf-brand:${esc(brandColor)}" title="进入 ${esc(head.tip)}">
+  return `<article class="pf-card${f.unlinked?' pf-unlinked':''}" data-act="open-folder" data-v="${esc(f.key)}" style="--pf-brand:${esc(brandColor)}" title="进入 ${esc(brand)} · 平台 ${esc(spec.plat)} · ${esc(spec.cam)} / ${esc(spec.isp)}">
     <div class="pf-cover">
       ${coverHTML}
       <div class="pf-cover-fallback">${ico('folder')}</div>
     </div>
     <div class="pf-body">
       <div class="pf-top">
-        <div class="pf-heading">
-          <div class="pf-name${head.mono?' pf-name-mono':''}" title="${esc(head.name)}">${esc(head.name)}</div>
-          ${head.sub?`<div class="pf-code" title="${esc(head.sub)}">${esc(head.sub)}</div>`:''}
-        </div>
         <span class="pf-role pf-role-${f.role.key}">${f.role.label}</span>
-      </div>
-      <div class="pf-stats pf-stats-solo">
+        ${showBrand?`<span class="pf-brand-lite" title="${esc(brand)}">${esc(brand)}</span>`:''}
         <span class="sample-chip"><b>${f.count}</b> 张</span>
+      </div>
+      <div class="pf-spec">
+        <div class="pf-spec-row"><span>平台</span><b title="${esc(spec.plat)}">${esc(spec.plat)}</b></div>
+        <div class="pf-spec-row"><span>摄像头像素</span><b title="${esc(spec.cam)}">${esc(spec.cam)}</b></div>
+        <div class="pf-spec-row"><span>ISP 像素</span><b title="${esc(spec.isp)}">${esc(spec.isp)}</b></div>
       </div>
       <div class="pf-foot">
         <span class="pf-report" title="${esc(report)}">${esc(report)}</span>
@@ -1199,13 +1228,14 @@ function folderCardHTML(f,ctx){
     </div>
   </article>`;
 }
+
 function compareLibraryRowHTML(row){
   const sections=(row.sections&&row.sections.length)?row.sections:[{role:'ours',label:'',brand:'',folders:row.folders||[]}];
   const lanes=sections.map(sec=>{
     const tag=sec.role==='ours'
       ?'<span class="scr-lane-tag scr-lane-ours">我们</span>'
       :`<span class="scr-lane-tag scr-lane-${sec.role}">${esc(sec.label)}</span>`;
-    const cardCtx={blockTitle:row.title,laneBrand:sec.brand||''};
+    const cardCtx={blockTitle:row.title,laneBrand:sec.brand||'',groupBrand:row.title};
     return `<div class="scr-lane">
       <div class="scr-lane-label">${tag}</div>
       <div class="scr-strip pf-row-strip" tabindex="0">${sec.folders.map(f=>folderCardHTML(f,cardCtx)).join('')}</div>
@@ -1220,18 +1250,20 @@ function compareOursStripHTML(folders){
   if(!folders||!folders.length)return '';
   return `<section class="scr-name-block scr-ours-global" aria-label="魔样">
     <h3 class="scr-name-title">魔样</h3>
-    <div class="scr-strip pf-row-strip" tabindex="0">${folders.map(f=>folderCardHTML(f,{layout:'ours-strip'})).join('')}</div>
+    <div class="scr-strip pf-row-strip" tabindex="0">${folders.map(f=>folderCardHTML(f,{layout:'ours-strip',groupBrand:'魔样'})).join('')}</div>
   </section>`;
 }
 function folderTableHTML(list){
   return `<div class="table-wrap"><table class="data"><thead><tr>
-    <th>样张参数组</th><th>张数</th><th>品牌</th><th>所属报告</th>
-  </tr></thead><tbody>${list.map(f=>`<tr data-act="open-folder" data-v="${esc(f.key)}">
-    <td class="td-name" title="${esc(f.title)}">${esc(f.title)}</td>
+    <th>品牌</th><th>平台</th><th>摄像头像素</th><th>ISP 像素</th><th>张数</th><th>所属报告</th>
+  </tr></thead><tbody>${list.map(f=>{const spec=folderSpecParts(f);return `<tr data-act="open-folder" data-v="${esc(f.key)}">
+    <td class="td-name" title="${esc(folderBrandLabel(f))}">${esc(folderBrandLabel(f))}</td>
+    <td>${esc(spec.plat)}</td>
+    <td class="td-mono">${esc(spec.cam)}</td>
+    <td class="td-mono">${esc(spec.isp)}</td>
     <td class="td-mono">${f.count} 张</td>
-    <td>${esc(f.vendor||'—')}</td>
     <td title="${esc(f.reportTitle||'')}">${esc(f.unlinked?'未挂到对比报告':(f.reportTitle||'—'))}</td>
-  </tr>`).join('')}</tbody></table></div>`;
+  </tr>`}).join('')}</tbody></table></div>`;
 }
 function renderPhotoFolders(){
   const folders=buildPhotoFolders();
@@ -2042,7 +2074,7 @@ function renderCrumb(){
       a.classList.add('crumb-back');
       a.dataset.act='back-folders';
       a.title='返回样张对比库';
-      b.textContent=folderDisplayTitle(state.photoFolder);
+      b.textContent=folderShortLabel(state.photoFolder);
     }else{
       b.textContent='全部对比';
     }
