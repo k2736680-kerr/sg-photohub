@@ -2507,6 +2507,22 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();const s=$('#searchInput');if(s){s.focus();s.select();}
   }
 });
+/* 图片加载失败自动重试：浏览器会把失败的 img 缓存成"破图"状态，页面不重建就一直空白。
+   失败后 0.4s / 0.8s / 1.2s 各重试一次（带 _rtry 参数绕开失败缓存），缩略图与服务端偶发抖动时自愈。 */
+document.addEventListener('error',ev=>{
+  const img=ev.target;
+  if(!img||img.tagName!=='IMG')return;
+  const src=img.getAttribute('src')||'';
+  if(!src||src.startsWith('data:'))return;
+  const n=Number(img.dataset.retry||0);
+  if(n>=3)return;
+  img.dataset.retry=String(n+1);
+  window.setTimeout(()=>{
+    if(!img.isConnected)return;
+    img.src=src.split('?')[0]+'?_rtry='+(n+1);
+  },400*(n+1));
+},true);
+
 /* ---------- 启动 ---------- */
 clock();setInterval(clock,30000);initUser();
 (async ()=>{
