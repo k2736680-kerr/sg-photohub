@@ -4,7 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SG PhotoHub · 智能眼镜拍照样张管理系统</title>
-<link rel="stylesheet" href="/static/hub.css?v=20261211a">
+<link rel="stylesheet" href="/static/hub.css?v=20261214">
+<script>
+  /* 主题：默认深色（原界面）。只有用户主动切过浅色，才同步引入浅色样式，避免首屏闪一下。 */
+  (function () {
+    var light = false;
+    try { light = localStorage.getItem('ph-theme') === 'light'; } catch (e) {}
+    if (light) {
+      document.documentElement.setAttribute('data-theme', 'light');
+      document.write('<link id="themeLight" rel="stylesheet" href="/static/hub-light.css?v=20261214">');
+    }
+  })();
+</script>
 </head>
 <body>
 <div class="app">
@@ -24,6 +35,10 @@
       <div class="crumb"><b id="crumbA">样张管理</b><i>/</i><span id="crumbB">全部对比</span></div>
       <div class="topbar-right">
         <div class="top-actions" id="topActions"></div>
+        <button class="theme-btn" id="themeBtn" type="button" title="切换浅色模式" aria-label="切换浅色 / 深色">
+          <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+          <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg>
+        </button>
       </div>
     </header>
     <div class="body">
@@ -45,5 +60,46 @@
 <input type="file" id="dirInput" hidden webkitdirectory directory multiple>
 
 <script src="/static/hub.js?v=20261211a"></script>
+<script>
+  /* 浅色 / 深色切换：只控制 hub-light.css 这张样式表，不碰任何业务逻辑 */
+  (function () {
+    var btn = document.getElementById('themeBtn');
+    if (!btn) return;
+
+    function isLight() {
+      return document.documentElement.getAttribute('data-theme') === 'light';
+    }
+    function lightLink() {
+      var l = document.getElementById('themeLight');
+      if (!l) {
+        l = document.createElement('link');
+        l.id = 'themeLight';
+        l.rel = 'stylesheet';
+        l.href = '/static/hub-light.css?v=20261214';
+        document.head.appendChild(l);
+      }
+      return l;
+    }
+    function sync() {
+      var light = isLight();
+      btn.title = light ? '切换深色模式' : '切换浅色模式';
+      btn.setAttribute('aria-pressed', light ? 'true' : 'false');
+    }
+    btn.addEventListener('click', function () {
+      if (isLight()) {
+        document.documentElement.removeAttribute('data-theme');
+        var l = document.getElementById('themeLight');
+        if (l) l.disabled = true;
+        try { localStorage.setItem('ph-theme', 'dark'); } catch (e) {}
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+        lightLink().disabled = false;
+        try { localStorage.setItem('ph-theme', 'light'); } catch (e) {}
+      }
+      sync();
+    });
+    sync();
+  })();
+</script>
 </body>
 </html>

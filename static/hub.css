@@ -847,3 +847,19 @@ table.data tbody tr:last-child td{border-bottom:none;}
 
 .btn-danger{background:linear-gradient(135deg,#ff6b5c,#e2475a);color:#fff;box-shadow:0 4px 12px rgba(255,107,92,.28);}
 .btn-danger:hover{filter:brightness(1.08);}
+
+/* ---------- 主题切换按钮（默认深色态） ---------- */
+.theme-btn{
+  width:34px;height:34px;flex:none;display:inline-flex;align-items:center;justify-content:center;
+  border:none;border-radius:50%;background:transparent;color:#8a94a9;cursor:pointer;padding:0;
+  margin-left:4px;transition:background .18s ease,color .18s ease;
+}
+.theme-btn:hover{background:rgba(255,255,255,.09);color:#cfd8ea;}
+.theme-btn svg{width:17px;height:17px;display:block;}
+.theme-btn .ico-moon{display:none;}
+html[data-theme="light"] .theme-btn .ico-sun{display:none;}
+html[data-theme="light"] .theme-btn .ico-moon{display:block;}
+@media (max-width:740px){
+  .theme-btn{width:30px;height:30px;margin-left:2px;}
+  .topbar-right .theme-btn{order:-1;}
+}

@@ -14,6 +14,7 @@ APP = "/home/hadoop/apps/photo-board"
 FILES = [
     "static/hub.js",
     "static/hub.css",
+    "static/hub-light.css",
     "templates/index.html",
 ]
 KEY = Path.home() / "AutoTestTools/Secrets/Ssh/id_ed25519_martech_155_hadoop"
