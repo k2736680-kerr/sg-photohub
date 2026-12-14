@@ -1,0 +1,8 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+jinja2==3.1.5
+aiofiles==24.1.0
+Pillow==11.1.0
+fpdf2==2.8.3
+pymupdf==1.26.5

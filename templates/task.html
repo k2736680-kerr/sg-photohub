@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ task.title }} · 画质对比报告{% endblock %}
+{% block body %}
+<aside class="sidebar">
+  <div class="side-block">
+    <h3>报告</h3>
+    <div class="task-title">{{ task.title }}</div>
+    <div class="pill-row" style="margin:8px 0 10px">
+      <span class="scene-pill">{{ task.mode_label }}</span>
+      {% if task.scene %}<span class="scene-pill">{{ task.scene }}</span>{% endif %}
+    </div>
+    <p class="muted meta-line">
+      {{ task.brand_count }} 品牌 / {{ task.screen_count }} 屏<br>{{ task.created_at }}
+    </p>
+  </div>
+  <div class="side-block">
+    <h3>品牌</h3>
+    <div id="brandList" class="brand-list"></div>
+  </div>
+  <div class="hint-box">
+    主图滚轮缩放 · 底部缩略图滚轮切屏<br>
+    拖拽平移 · ← → 切屏
+  </div>
+  <a class="btn-link" href="/" style="text-align:center">← 全部任务</a>
+</aside>
+
+<section class="stage compare-stage" id="taskStage">
+  <div class="viewer-shell">
+    <div class="viewer-workspace">
+      <div class="stage-toolbar">
+        <div class="toolbar-left">
+          <div class="crumb"><a href="/">全部任务</a> / {{ task.title }}</div>
+          <div id="screenSummary" class="screen-summary"></div>
+        </div>
+        <div class="nav-group">
+          <button type="button" class="btn" id="btnPrev">‹</button>
+          <span class="idx-pill" id="idxPill">1 / {{ task.screen_count }}</span>
+          <button type="button" class="btn" id="btnNext">›</button>
+          <button type="button" class="btn" id="btnZoomReset">1×</button>
+          <a class="btn" href="#summaryCard">总结</a>
+        </div>
+      </div>
+
+      <div class="sync-stage" id="syncStage"></div>
+      <div class="filmstrip-wrap">
+        <div class="filmstrip" id="filmstrip"></div>
+      </div>
+    </div>
+    <section class="summary-card" id="summaryCard"></section>
+  </div>
+</section>
+
+<script id="taskData" type="application/json">{{ task_json | safe }}</script>
+<script id="scoreFieldsData" type="application/json">{{ score_fields_json | safe }}</script>
+{% endblock %}
+{% block app_js %}{% endblock %}
+{% block scripts %}
+<script src="/static/task-viewer.js"></script>
+{% endblock %}

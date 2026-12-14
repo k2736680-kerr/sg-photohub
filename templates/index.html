@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SG PhotoHub · 智能眼镜拍照样张管理系统</title>
+<link rel="stylesheet" href="/static/hub.css?v=20261211a">
+</head>
+<body>
+<div class="app">
+  <aside class="side-shell">
+    <div class="logo-block">
+      <div class="logo">SG</div>
+      <div class="logo-text">
+        <div class="logo-title">SG PhotoHub</div>
+        <div class="logo-sub">智能眼镜拍照样张管理系统</div>
+      </div>
+    </div>
+    <div class="sidebar" id="sidebar"></div>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <div class="crumb"><b id="crumbA">样张管理</b><i>/</i><span id="crumbB">全部对比</span></div>
+      <div class="topbar-right">
+        <div class="top-actions" id="topActions"></div>
+      </div>
+    </header>
+    <div class="body">
+      <main class="stage">
+        <div class="toolbar" id="toolbar"></div>
+        <div class="content" id="content">
+          <div class="empty-state"><div class="empty-emoji">◌</div><h2>正在加载…</h2><p>读取样张库与报告库</p></div>
+        </div>
+        <div id="bulkHolder"></div>
+      </main>
+      <aside class="drawer" id="drawer" hidden></aside>
+    </div>
+  </div>
+</div>
+
+<div id="modalHolder"></div>
+<div id="lightboxHolder"></div>
+<input type="file" id="fileInput" hidden multiple>
+<input type="file" id="dirInput" hidden webkitdirectory directory multiple>
+
+<script src="/static/hub.js?v=20261211a"></script>
+</body>
+</html>

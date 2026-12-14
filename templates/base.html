@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}SG PhotoHub{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="logo-block" href="/">
+          <div class="logo">SG</div>
+          <div>
+            <div class="logo-title">SG PhotoHub<span>对比台</span></div>
+            <div class="logo-sub">任务详情 · 同步缩放</div>
+          </div>
+        </a>
+        <nav class="topbar-nav">
+          <a href="/" title="回到样张与报告库">样张库</a>
+        </nav>
+      </div>
+    </header>
+    <div class="body{% block body_class %}{% endblock %}">
+      {% block body %}{% endblock %}
+    </div>
+  </div>
+  {% block app_js %}<script src="/static/app.js"></script>{% endblock %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

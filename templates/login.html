@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>登录 · SG PhotoHub</title>
+<style>
+:root{--bg:#080b11;--card:#10141d;--text:#e6eaf4;--muted:#8a94a9;--border:#232a38;--primary:#5b7cfa;--primary-grad:linear-gradient(135deg,#5b7cfa,#8b6cff);}
+*{box-sizing:border-box}html{color-scheme:dark}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);
+  font:14px -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(600px 380px at 20% 10%,rgba(91,124,250,.16),transparent 70%),radial-gradient(520px 340px at 85% 90%,rgba(139,108,255,.12),transparent 70%);}
+.top{height:56px;display:flex;align-items:center;gap:10px;padding:0 18px;background:#0d1119;border-bottom:1px solid var(--border);position:relative}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--primary-grad);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(91,124,250,.32)}
+.lt{font-weight:800;font-size:13.5px}.ls{font-size:10.5px;color:var(--muted)}
+.wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;position:relative}
+.card{width:380px;max-width:94vw;background:#111620;border:1px solid #242c3c;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.6);overflow:hidden}
+.head{padding:22px 24px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.head .logo{width:42px;height:42px;font-size:14px;border-radius:12px}
+.head h1{margin:0;font-size:16px}.head p{margin:3px 0 0;font-size:11.5px;color:var(--muted)}
+.body{padding:20px 24px 24px}
+.field{display:block;margin-bottom:14px}
+.label{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px}
+input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:13.5px;background:#1a2130;color:var(--text);font-family:inherit}
+input:focus{outline:none;border-color:var(--primary);background:#1b2230}
+::placeholder{color:#5f6a80}
+.btn{width:100%;border:none;border-radius:10px;padding:11px 16px;font-size:14px;cursor:pointer;font-weight:700;background:var(--primary-grad);color:#fff;box-shadow:0 4px 12px rgba(91,124,250,.3);transition:.15s}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.6;cursor:wait}
+.err{min-height:18px;font-size:12px;color:#ff8b7d;margin:-4px 0 10px}
+.tip{font-size:11.5px;color:var(--muted);background:#1b2130;border-radius:8px;padding:9px 11px;line-height:1.7;margin-top:14px}
+.foot{text-align:center;font-size:10.5px;color:#5b657b;padding:14px;position:relative}
+</style></head><body>
+<div class="top"><div class="logo">SG</div><div><div class="lt">SG PhotoHub</div><div class="ls">智能眼镜拍照样张管理系统</div></div></div>
+<div class="wrap">
+<form class="card" id="f">
+  <div class="head"><div class="logo">SG</div><div><h1>登录 SG PhotoHub</h1><p>请输入管理员分配的账号和密码</p></div></div>
+  <div class="body">
+    <label class="field"><span class="label">账号</span><input id="account" autocomplete="username" placeholder="请输入账号" required autofocus></label>
+    <label class="field"><span class="label">密码</span><input id="password" type="password" autocomplete="current-password" placeholder="请输入密码" required></label>
+    <div class="err" id="err"></div>
+    <button class="btn" id="btn">登 录</button>
+    <div class="tip">没有账号？请联系管理员在「用户权限设置」里添加。</div>
+  </div>
+</form>
+</div>
+<div class="foot">数据来自本机库 · 仅显示真实文件</div>
+<script>
+const $=i=>document.getElementById(i);
+$('f').onsubmit=async e=>{
+  e.preventDefault();$('err').textContent='';$('btn').disabled=true;
+  try{
+    const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',
+      body:JSON.stringify({account:$('account').value,password:$('password').value})});
+    if(r.ok){location.href='/';return;}
+    let m='登录失败';try{m=(await r.json()).detail||m}catch(_){}
+    $('err').textContent=m;
+  }catch(_){$('err').textContent='网络错误，请重试';}
+  $('btn').disabled=false;
+};
+</script></body></html>
